@@ -102,9 +102,7 @@ tennis-vision/
 │       ├── prompts.py       # Planner, VLM inspector, and synthesizer prompts
 │       ├── trace.py         # Append-only JSONL trace logger
 │       └── graph.py         # LangGraph StateGraph active-vision investigation loop
-├── scripts/
-│   └── smoke_test.py        # Tier 1 end-to-end smoke test
-└── tests/                   # Unit tests for indexing, store, tools, and agent loop
+└── tests/                   # Unit tests + test_smoke.py (live session checks)
 ```
 
 ## Setup
@@ -127,7 +125,7 @@ uv run tennis-vision index data/samples/serve_sample.mp4 --session-id serve_samp
 uv run tennis-vision rallies serve_sample
 
 # Run the Tier 1 smoke test (index -> DuckDB query -> kinematics -> contact sheet PNG)
-uv run python scripts/smoke_test.py --video data/samples/serve_sample.mp4 --session-id serve_sample
+uv run tennis-vision smoke data/samples/serve_sample.mp4 --session-id serve_sample
 
 # Ask the active-vision investigator agent
 uv run tennis-vision ask serve_sample "Analyze my serve mechanics: knee bend, toss height, trophy position, and torso lean"
@@ -136,6 +134,8 @@ uv run tennis-vision ask serve_sample "Analyze my serve mechanics: knee bend, to
 ## Checks
 
 ```bash
-uv run ruff check src tests scripts
+uv run ruff check src tests
 uv run pytest -v
 ```
+
+`tests/test_smoke.py` runs live checks against a locally cached `serve_sample` session in `data/sessions/` and skips cleanly if none is indexed.
